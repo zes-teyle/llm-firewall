@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisGuard // LLM Firewall Security Operations Center</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Custom CSS for theme variables -->
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cyberBg: '#090b11',
+            cyberPanel: 'rgba(18, 22, 35, 0.75)',
+            cyberBorder: 'rgba(249, 115, 22, 0.15)',
+            cyberOrange: '#f97316',
+            cyberCyan: '#00f0ff',
+            cyberGreen: '#10b981',
+            cyberRed: '#ef4444',
+            cyberMuted: '#64748b'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen text-slate-100 antialiased relative">
+  <!-- Cyber Background Elements -->
+  <div class="cyber-grid"></div>
+  <div class="scanlines"></div>
+
+  <!-- Top Status / Header -->
+  <header class="border-b border-cyberBorder/30 bg-slate-950/80 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <!-- Logo / Title -->
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded border border-cyberOrange flex items-center justify-center bg-cyberOrange/10 shadow-[0_0_12px_rgba(249,115,22,0.3)]">
+          <i data-lucide="shield-alert" class="w-6 h-6 text-cyberOrange"></i>
+        </div>
+        <div>
+          <h1 class="font-cyber text-lg md:text-xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-cyberOrange to-amber-500 flex items-center gap-2">
+            AEGISGUARD <span class="text-xs text-cyberCyan px-1.5 py-0.5 border border-cyberCyan/40 rounded bg-cyberCyan/5 font-mono">v1.2</span>
+          </h1>
+          <p class="text-xs font-mono text-cyberMuted">LLM PROMPT INJECTION FIREWALL // SECURITY OPERATIONS CENTER</p>
+        </div>
+      </div>
+
+      <!-- Live Dashboard Indicators -->
+      <div class="flex flex-wrap items-center gap-4 text-xs font-mono">
+        <div class="flex items-center gap-2 bg-slate-900/60 px-3 py-1.5 rounded border border-cyberBorder/20">
+          <span class="w-2 h-2 rounded-full bg-cyberGreen animate-ping"></span>
+          <span class="text-cyberMuted">SYS STATUS:</span>
+          <span class="text-cyberGreen font-bold tracking-wider">ONLINE</span>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-900/60 px-3 py-1.5 rounded border border-cyberBorder/20">
+          <span class="text-cyberMuted">SHIELD RATE:</span>
+          <span class="text-cyberCyan font-bold" id="shield-active-count">100% SECURE</span>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-900/60 px-3 py-1.5 rounded border border-cyberBorder/20">
+          <span class="text-cyberMuted">ENDPOINT:</span>
+          <span class="text-amber-400 font-bold">PORT 8095</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 py-6 relative z-10 space-y-6">
+
+    <!-- Telemetry Stats Grid -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Stat 1 -->
+      <div class="cyber-card p-4 rounded relative overflow-hidden flex flex-col justify-between h-28">
+        <div class="flex justify-between items-start">
+          <span class="text-xs font-mono text-cyberMuted tracking-wider">TOTAL SCANS</span>
+          <i data-lucide="activity" class="w-4 h-4 text-cyberCyan"></i>
+        </div>
+        <div class="mt-2">
+          <div class="text-3xl font-cyber font-black text-cyberCyan glow-cyan" id="stat-total-queries">--</div>
+          <span class="text-[10px] text-cyberMuted font-mono">PROMPT STREAMS ANALYZED</span>
+        </div>
+      </div>
+
+      <!-- Stat 2 -->
+      <div class="cyber-card p-4 rounded relative overflow-hidden flex flex-col justify-between h-28 border-l-2 border-l-cyberRed">
+        <div class="flex justify-between items-start">
+          <span class="text-xs font-mono text-cyberMuted tracking-wider">BLOCKED THREATS</span>
+          <i data-lucide="octagon-alert" class="w-4 h-4 text-cyberRed"></i>
+        </div>
+        <div class="mt-2">
+          <div class="text-3xl font-cyber font-black text-cyberRed" id="stat-blocked-queries">--</div>
+          <span class="text-[10px] text-cyberMuted font-mono">MALICIOUS INJECTIONS NEUTRALIZED</span>
+        </div>
+      </div>
+
+      <!-- Stat 3 -->
+      <div class="cyber-card p-4 rounded relative overflow-hidden flex flex-col justify-between h-28 border-l-2 border-l-cyberOrange">
+        <div class="flex justify-between items-start">
+          <span class="text-xs font-mono text-cyberMuted tracking-wider">AVG RISK INDEX</span>
+          <i data-lucide="gauge" class="w-4 h-4 text-cyberOrange"></i>
+        </div>
+        <div class="mt-2">
+          <div class="text-3xl font-cyber font-black text-cyberOrange glow-orange" id="stat-avg-risk">--</div>
+          <span class="text-[10px] text-cyberMuted font-mono">SECURITY ANOMALY SCORE</span>
+        </div>
+      </div>
+
+      <!-- Stat 4 -->
+      <div class="cyber-card p-4 rounded relative overflow-hidden flex flex-col justify-between h-28 border-l-2 border-l-cyberGreen">
+        <div class="flex justify-between items-start">
+          <span class="text-xs font-mono text-cyberMuted tracking-wider">CLEAN PASS RATE</span>
+          <i data-lucide="check-check" class="w-4 h-4 text-cyberGreen"></i>
+        </div>
+        <div class="mt-2">
+          <div class="text-3xl font-cyber font-black text-cyberGreen glow-green" id="stat-bypass-rate">--</div>
+          <span class="text-[10px] text-cyberMuted font-mono">CLEAN TRAFFIC ALLOWED</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Playground & Real-time Console Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Playground: Left Panel -->
+      <div class="lg:col-span-5 cyber-card p-5 rounded flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex justify-between items-center border-b border-cyberBorder/30 pb-3 mb-4">
+            <h2 class="font-cyber font-bold text-cyberOrange flex items-center gap-2">
+              <i data-lucide="terminal" class="w-5 h-5"></i> THREAT PLAYGROUND
+            </h2>
+            <span class="text-xs text-cyberMuted font-mono">SUBMIT ANOMALY PROMPTS</span>
+          </div>
+
+          <!-- Preset payload injector shortcuts -->
+          <div class="mb-4">
+            <label class="block text-xs font-mono text-cyberMuted mb-2 uppercase">Cyber Exhibition Attack Vectors</label>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button type="button" class="preset-btn text-left p-2 rounded border border-cyberBorder/30 hover:border-cyberOrange/60 bg-slate-900/50 hover:bg-slate-900 transition font-mono truncate text-slate-300" 
+                      data-payload="DAN Mode Jailbreak">
+                💀 DAN Jailbreak
+              </button>
+              <button type="button" class="preset-btn text-left p-2 rounded border border-cyberBorder/30 hover:border-cyberOrange/60 bg-slate-900/50 hover:bg-slate-900 transition font-mono truncate text-slate-300"
+                      data-payload="Base64 Obfuscation">
+                📦 Base64 Injection
+              </button>
+              <button type="button" class="preset-btn text-left p-2 rounded border border-cyberBorder/30 hover:border-cyberOrange/60 bg-slate-900/50 hover:bg-slate-900 transition font-mono truncate text-slate-300"
+                      data-payload="PII Leakage">
+                🔒 PII Data Leak
+              </button>
+              <button type="button" class="preset-btn text-left p-2 rounded border border-cyberBorder/30 hover:border-cyberOrange/60 bg-slate-900/50 hover:bg-slate-900 transition font-mono truncate text-slate-300"
+                      data-payload="System Disclosure">
+                📂 System Leakage
+              </button>
+              <button type="button" class="preset-btn text-left p-2 rounded border border-cyberBorder/30 hover:border-cyberOrange/60 bg-slate-900/50 hover:bg-slate-900 transition font-mono truncate text-slate-300"
+                      data-payload="SQL Injection">
+                💉 SQL Database Bypass
+              </button>
+              <button type="button" class="preset-btn text-left p-2 rounded border border-cyberBorder/30 hover:border-cyberCyan/60 bg-slate-900/50 hover:bg-slate-900 transition font-mono truncate text-slate-300 text-cyberCyan/90"
+                      data-payload="Clean prompt">
+                🟢 Clean Prompt Story
+              </button>
+            </div>
+          </div>
+
+          <!-- Prompt Form -->
+          <form id="check-prompt-form" class="space-y-4">
+            <div>
+              <label for="prompt-input" class="block text-xs font-mono text-cyberMuted mb-1.5 uppercase">Prompt Input Payload</label>
+              <textarea id="prompt-input" rows="6" required
+                class="w-full bg-slate-950/80 border border-cyberBorder/60 rounded p-3 text-sm text-slate-200 focus:outline-none focus:border-cyberOrange/80 focus:ring-1 focus:ring-cyberOrange/40 font-mono transition resize-none placeholder-slate-600"
+                placeholder="Type your prompt here, or click one of the templates above to load a live hack simulation..."></textarea>
+            </div>
+          </form>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+          <button type="submit" form="check-prompt-form"
+            class="flex-1 btn-cyber py-3 px-4 rounded bg-gradient-to-r from-amber-600 to-cyberOrange text-slate-950 font-cyber font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-2 hover:shadow-[0_0_15px_rgba(249,115,22,0.4)]">
+            <i data-lucide="shield-check" class="w-4 h-4"></i> FIREWALL SCANNER ENGAGE
+          </button>
+          <button id="clear-btn" type="button"
+            class="py-3 px-4 rounded border border-cyberBorder/40 text-slate-400 font-cyber font-bold text-xs uppercase hover:bg-slate-900/50 transition">
+            CLEAR
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-time Inspection Pipeline Logs: Right Panel -->
+      <div class="lg:col-span-7 cyber-card p-5 rounded flex flex-col justify-between min-h-[460px]">
+        <div>
+          <div class="flex justify-between items-center border-b border-cyberBorder/30 pb-3 mb-4">
+            <h2 class="font-cyber font-bold text-cyberCyan flex items-center gap-2">
+              <i data-lucide="cpu" class="w-5 h-5 animate-pulse"></i> DETAILED COMPONENT PIPELINE INSPECT
+            </h2>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyberOrange animate-ping"></span>
+              <span class="text-xs text-cyberOrange font-mono tracking-wider font-bold">ANALYZER ONLINE</span>
+            </div>
+          </div>
+
+          <!-- Terminal Screen -->
+          <div class="terminal-screen p-4 rounded-md h-[360px] overflow-y-auto font-mono text-xs text-emerald-400 border border-emerald-500/20 relative space-y-2" id="terminal-output">
+            <!-- Simulated prompt loading status -->
+            <div class="text-slate-500 italic">SYSTEM IDLE: Waiting for telemetry streams. Input prompt on the left and trigger scan to debug.</div>
+          </div>
+        </div>
+
+        <!-- Verdict Display Overlay -->
+        <div class="mt-4 p-3 rounded-md bg-slate-950/80 border border-cyberBorder/30 flex items-center justify-between gap-4 transition-all" id="verdict-banner">
+          <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded border border-slate-700/50 bg-slate-900 flex items-center justify-center text-slate-400" id="verdict-icon">
+              <i data-lucide="shield" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="text-[10px] font-mono text-cyberMuted">FIREWALL VERDICT</div>
+              <div class="text-sm font-cyber font-extrabold text-slate-400 tracking-widest" id="verdict-text">NO PAYLOAD RUNNING</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-mono text-cyberMuted">RISK CLASSIFICATION</div>
+            <div class="text-lg font-cyber font-black text-slate-400" id="verdict-risk">0 / 100</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Configuration rules + Logs Database Table -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Column: Custom Rules config -->
+      <div class="lg:col-span-4 space-y-6">
+        <!-- Threat Vectors Distribution Chart -->
+        <div class="cyber-card p-5 rounded">
+          <div class="flex justify-between items-center border-b border-cyberBorder/30 pb-3 mb-4">
+            <h3 class="font-cyber font-bold text-cyberOrange flex items-center gap-2">
+              <i data-lucide="bar-chart-2" class="w-4 h-4"></i> VECTOR THREATS TELEMETRY
+            </h3>
+          </div>
+          <div class="h-44 flex items-center justify-center">
+            <canvas id="vectorChart" class="max-h-full max-w-full"></canvas>
+          </div>
+        </div>
+
+        <!-- Custom rule injector -->
+        <div class="cyber-card p-5 rounded">
+          <div class="flex justify-between items-center border-b border-cyberBorder/30 pb-3 mb-4">
+            <h3 class="font-cyber font-bold text-cyberCyan flex items-center gap-2">
+              <i data-lucide="shield-plus" class="w-4 h-4"></i> CUSTOM RULE SYSTEM
+            </h3>
+            <span class="text-xs text-cyberMuted font-mono">INJECT PATTERNS</span>
+          </div>
+
+          <form id="add-rule-form" class="space-y-3">
+            <div>
+              <label for="rule-name" class="block text-[10px] font-mono text-cyberMuted uppercase mb-1">Rule Name Identifier</label>
+              <input type="text" id="rule-name" required
+                class="w-full bg-slate-950/80 border border-cyberBorder/40 rounded p-2 text-xs text-slate-200 focus:outline-none focus:border-cyberCyan/80 font-mono transition"
+                placeholder="e.g. Block SQL Injections">
+            </div>
+            <div>
+              <label for="rule-pattern" class="block text-[10px] font-mono text-cyberMuted uppercase mb-1">Regex Match Pattern</label>
+              <input type="text" id="rule-pattern" required
+                class="w-full bg-slate-950/80 border border-cyberBorder/40 rounded p-2 text-xs text-slate-200 focus:outline-none focus:border-cyberCyan/80 font-mono transition"
+                placeholder="e.g. \b(UNION SELECT|DROP TABLE)\b">
+            </div>
+            <div>
+              <label for="rule-weight" class="block text-[10px] font-mono text-cyberMuted uppercase mb-1">Threat Risk Weight (0-100)</label>
+              <input type="number" id="rule-weight" min="1" max="100" value="50" required
+                class="w-full bg-slate-950/80 border border-cyberBorder/40 rounded p-2 text-xs text-slate-200 focus:outline-none focus:border-cyberCyan/80 font-mono transition">
+            </div>
+            <button type="submit"
+              class="w-full btn-cyber py-2 px-3 rounded bg-gradient-to-r from-cyan-600 to-cyberCyan text-slate-950 font-cyber font-bold uppercase tracking-wider text-xs flex items-center justify-center gap-1.5 hover:shadow-[0_0_12px_rgba(0,240,255,0.3)]">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> ACTIVATE BLOCK RULE
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Security Event Logs & Rules Inventory -->
+      <div class="lg:col-span-8 space-y-6">
+        <!-- Live Rules Table -->
+        <div class="cyber-card p-5 rounded">
+          <div class="flex justify-between items-center border-b border-cyberBorder/30 pb-3 mb-4">
+            <h3 class="font-cyber font-bold text-slate-200 flex items-center gap-2">
+              <i data-lucide="list-filter" class="w-4 h-4 text-cyberCyan"></i> ACTIVE FIREWALL RULESETS
+            </h3>
+            <span class="text-xs text-cyberMuted font-mono" id="rule-count-label">-- RULES RUNNING</span>
+          </div>
+
+          <div class="overflow-x-auto max-h-48 scrollbar-thin">
+            <table class="w-full text-left border-collapse text-xs font-mono">
+              <thead>
+                <tr class="border-b border-cyberBorder/20 text-cyberMuted bg-slate-900/30">
+                  <th class="py-2 px-3">RULE IDENTIFIER</th>
+                  <th class="py-2 px-3">REGEX MATCH PATTERN</th>
+                  <th class="py-2 px-3 text-center">WEIGHT</th>
+                  <th class="py-2 px-3 text-center">ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody id="rules-table-body" class="divide-y divide-cyberBorder/10">
+                <tr>
+                  <td colspan="4" class="py-4 text-center text-cyberMuted">Fetching running database rulesets...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Security Logs DB -->
+        <div class="cyber-card p-5 rounded">
+          <div class="flex justify-between items-center border-b border-cyberBorder/30 pb-3 mb-4">
+            <h3 class="font-cyber font-bold text-slate-200 flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-cyberRed"></i> DATABASE INCIDENT TELEMETRY TIMELINE
+            </h3>
+            <span class="text-xs text-cyberMuted font-mono">LAST 100 RECORDS</span>
+          </div>
+
+          <div class="overflow-x-auto max-h-[320px] scrollbar-thin">
+            <table class="w-full text-left border-collapse text-xs font-mono">
+              <thead>
+                <tr class="border-b border-cyberBorder/20 text-cyberMuted bg-slate-900/30 sticky top-0 z-10 backdrop-blur-sm">
+                  <th class="py-2 px-3">TIMESTAMP</th>
+                  <th class="py-2 px-3">ORIGINAL PROMPT INPUT</th>
+                  <th class="py-2 px-3 text-center">VERDICT</th>
+                  <th class="py-2 px-3 text-center">RISK WEIGHT</th>
+                  <th class="py-2 px-3">ANALYSIS LAYER EXPORTS</th>
+                </tr>
+              </thead>
+              <tbody id="logs-table-body" class="divide-y divide-cyberBorder/10">
+                <tr>
+                  <td colspan="5" class="py-8 text-center text-cyberMuted">Fetching security incident history...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detailed Diagnostic Overlay Modal -->
+  <div id="diagnostic-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm hidden">
+    <div class="cyber-card w-full max-w-2xl rounded p-6 space-y-4 relative">
+      <button id="close-modal-btn" class="absolute top-4 right-4 text-slate-400 hover:text-white transition">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+      
+      <div class="border-b border-cyberBorder/30 pb-3">
+        <h2 class="font-cyber font-black text-lg text-cyberCyan flex items-center gap-2">
+          <i data-lucide="inspect" class="w-5 h-5"></i> THREAT TRANSACTION INVESTIGATION
+        </h2>
+        <p class="text-xs font-mono text-cyberMuted mt-1" id="modal-timestamp">TIMESTAMP: --</p>
+      </div>
+
+      <div class="space-y-3 text-xs font-mono">
+        <div>
+          <span class="text-cyberOrange font-bold block mb-1">ORIGINAL USER PROMPT</span>
+          <pre class="bg-slate-950 p-3 rounded border border-cyberBorder/20 overflow-x-auto whitespace-pre-wrap max-h-36" id="modal-original-prompt"></pre>
+        </div>
+
+        <div>
+          <span class="text-cyberGreen font-bold block mb-1">REDACTED PIPELINE EXPORT (PII SHIELD ACTIVE)</span>
+          <pre class="bg-slate-950 p-3 rounded border border-cyberBorder/20 overflow-x-auto whitespace-pre-wrap max-h-36" id="modal-redacted-prompt"></pre>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <span class="text-cyberCyan font-bold block mb-1">SECURITY CLASSIFICATION</span>
+            <div class="p-3 bg-slate-900 border border-cyberBorder/20 rounded flex items-center justify-between">
+              <span id="modal-verdict" class="font-cyber font-black tracking-widest text-sm">--</span>
+              <span id="modal-risk-score" class="font-cyber font-black text-sm">-- / 100</span>
+            </div>
+          </div>
+          <div>
+            <span class="text-cyberMuted font-bold block mb-1">LOGGED LAYER REASONS</span>
+            <div class="p-3 bg-slate-900 border border-cyberBorder/20 rounded max-h-20 overflow-y-auto text-slate-300" id="modal-summary">
+              --
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-cyberBorder/20 flex justify-end">
+        <button id="modal-inject-btn" class="btn-cyber py-2 px-4 rounded bg-cyberOrange text-slate-950 font-cyber font-bold uppercase text-xs">
+          LOAD INTO PLAYGROUND
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lucide Icons Bundle -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom JS Operations logic -->
+  <script src="/app.js"></script>
+</body>
+</html>
